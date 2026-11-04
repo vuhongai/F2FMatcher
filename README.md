@@ -145,22 +145,7 @@ For each matched pair (A₁, A₂):
 ```
 
 **Convergence** is reached when fewer than 0.25% of total ROIs are added in one step.
-Intermediate results (`paired_labels.pkl`) are saved after each propagation step to prevent data loss if the pipeline is interrupted.
-
-### Stage 3b: Pre-caching for Faster Re-runs
-
-To skip Cellpose segmentation and VAE embedding on subsequent runs:
-
-```bash
-# Copy pre-computed masks, flows, and images
-cp $SRC/out_CP_masks/*_{CP_masks,CP_flows}.pkl $OUT/out_CP_masks/
-cp $SRC/images_segmentation/*.png $OUT/images_segmentation/
-
-# Run only the matching stage
-f2fmatcher run-pipeline ... --skip-vae-inputs --skip-embeddings
-```
-
-Classifier scores are also cached to disk (`{dir_embedding}/{img1}_vs_{img2}_scores.npy`) so the 30-40s cost-matrix computation is skipped on re-runs.
+Intermediate results (`paired_labels.pkl`) are saved after each propagation step.
 
 ### Stage 4: Fill Unannotated ROIs
 
@@ -201,13 +186,14 @@ ls models/
 f2fmatcher run-pipeline \
     --img1 TAG01 --img2 TAG01 \
     --source1 /path/to/imgs1 --source2 /path/to/imgs2 \
-    --cp-model-1 "CP_AV_Laminin_Dia_Qua_TA_AxioScan10X" \
-    --cp-model-2 "CP_AV_TA_COX-SDH-NADH_AxioScan10X" \
-    --param-img1 fluorescence --param-img2 brightfield \
-    --obj1 40X --obj2 10X --channel1 0 --channel2 0 \
+    --cp-model-1 "Finetuned_CP2_for_img1" \
+    --cp-model-2 "Finetuned_CP2_for_img1" \
+    --param-img1 fluorescence \
+    --param-img2 brightfield \
+    --obj1 40X --obj2 10X \
+    --channel1 0 --channel2 0 \
     --czi1 --czi2 \
-    --output /path/to/output \
-    --export-images
+    --output /path/to/output
 ```
 
 ### Batch processing
@@ -215,8 +201,6 @@ f2fmatcher run-pipeline \
 ```bash
 f2fmatcher run-pipeline --param-file /path/to/param_file.py
 ```
-
-The param file defines: `source_1`, `source_2`, `czi_img1`, `channel_index_img1`, `CP_model_name_1`, `list_pair_images`, etc.
 
 ### Training
 
@@ -290,10 +274,6 @@ The `cellpose.model_path` is a *directory* containing model files; the individua
 | ROI crops | `.npz` | `flow_x`, `flow_y`, `cell_prob`, `roi_mask` (256×256) |
 | VAE embeddings | `.npy` | 256-dim float32 vector per ROI |
 | Matching output | `.pkl` | List of `(label_img1, label_img2)` matched pairs |
-
-## License
-
-MIT License (see `LICENSE`).
 
 ## Acknowledgments
 
