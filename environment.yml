@@ -23,6 +23,7 @@ dependencies:
   - pip:
     - cellpose==2.2.2
     - czifile==2019.7.2
+    - imagecodecs==2025.3.30
     - opencv-python-headless==4.8.0.74
     - imageio==2.35.1
     - umap-learn==0.5.7
